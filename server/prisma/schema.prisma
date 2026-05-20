@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id         Int    @id @default(autoincrement())
+  login      String @unique
+  name       String
+  surname    String
+  patronymic String
+  email      String @unique
+  phone      String
+  password   String
+  role       Role   @default(USER)
+
+  requests Request[]
+  coments  Coments[]
+}
+
+model Course {
+  id          Int     @id @default(autoincrement())
+  title       String  @unique
+  description String?
+  price       Int
+
+  requests Request[]
+  coments  Coments[]
+}
+
+enum Status {
+  NEW
+  STUDING
+  DONE
+}
+
+model Request {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique
+  startDate   DateTime
+  user        Int
+  course      Int
+  buingForm   String
+  status      Status   @default(NEW)
+  requestDate DateTime @default(now())
+
+  courseRel Course @relation(fields: [course], references: [id])
+  userRel   User   @relation(fields: [user], references: [id])
+}
+
+model Coments {
+  id          Int    @id @default(autoincrement())
+  user        Int
+  course      Int
+  description String
+
+  courseRel Course @relation(fields: [course], references: [id])
+  userRel   User   @relation(fields: [user], references: [id])
+}
